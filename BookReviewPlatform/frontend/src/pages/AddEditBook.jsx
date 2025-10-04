@@ -1,0 +1,7 @@
+import React, { useState, useEffect } from 'react';
+import API from '../services/api';
+import { useNavigate, useParams } from 'react-router-dom';
+export default function AddEditBook(){ const { id } = useParams(); const nav = useNavigate(); const [form,setForm]=useState({ title:'', author:'', description:'', genre:'', year:'' });
+  useEffect(()=>{ if (id) API.get(`/books/${id}`).then(res=>setForm(res.data.book)).catch(()=>{}); },[id]);
+  const submit = async (e) => { e.preventDefault(); try { if (id) await API.put(`/books/${id}`, form); else await API.post('/books', form); nav('/'); } catch (err){ alert('Error'); } };
+  return (<div style={{maxWidth:480,margin:'20px auto',background:'#fff',padding:16}}><h2>{id? 'Edit Book':'Add Book'}</h2><form onSubmit={submit}><input placeholder='Title' value={form.title} onChange={e=>setForm({...form,title:e.target.value})} required /><br/><input placeholder='Author' value={form.author} onChange={e=>setForm({...form,author:e.target.value})} required /><br/><input placeholder='Genre' value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})} /><br/><input placeholder='Published Year' type='number' value={form.year} onChange={e=>setForm({...form,year:e.target.value})} /><br/><textarea placeholder='Description' value={form.description} onChange={e=>setForm({...form,description:e.target.value})} /><br/><button type='submit'>Save</button></form></div>); }
